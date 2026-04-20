@@ -1,0 +1,2 @@
+{"environment":"development","level":"info","message":"Starting MF Backend Server","port":3000,"service":"mf-backend","timestamp":"2026-04-20T22:53:28.431Z"}
+{"level":"info","message":"Health check passed","service":"mf-backend","timestamp":"2026-04-20T22:53:28.505Z"}

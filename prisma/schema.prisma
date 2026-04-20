@@ -12,6 +12,9 @@ model Scheme {
   schemeCode Int    @unique
   name       String
   navHistory NavHistory[]
+  latestNav  LatestNav?
+
+  @@index([schemeCode])
 }
 
 model NavHistory {
@@ -20,13 +23,16 @@ model NavHistory {
   date       DateTime
   nav        Float
 
-  scheme     Scheme   @relation(fields: [schemeCode], references: [schemeCode])
+  scheme     Scheme   @relation(fields: [schemeCode], references: [schemeCode], onDelete: Cascade)
 
   @@unique([schemeCode, date])
+  @@index([schemeCode, date])
 }
 
 model LatestNav {
   schemeCode Int   @id
   date       DateTime
   nav        Float
+
+  scheme     Scheme   @relation(fields: [schemeCode], references: [schemeCode], onDelete: Cascade)
 }
