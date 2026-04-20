@@ -1,0 +1,32 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Scheme {
+  id         Int    @id @default(autoincrement())
+  schemeCode Int    @unique
+  name       String
+  navHistory NavHistory[]
+}
+
+model NavHistory {
+  id         Int      @id @default(autoincrement())
+  schemeCode Int
+  date       DateTime
+  nav        Float
+
+  scheme     Scheme   @relation(fields: [schemeCode], references: [schemeCode])
+
+  @@unique([schemeCode, date])
+}
+
+model LatestNav {
+  schemeCode Int   @id
+  date       DateTime
+  nav        Float
+}
