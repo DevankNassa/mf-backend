@@ -103,8 +103,21 @@ export default async function (fastify) {
    */
   fastify.get('/schemes/list', async (req, reply) => {
     try {
+      // Support pagination and search
+      const { page = 1, limit = 50, search } = req.query;
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+
+      const where = search ? {
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { schemeCode: { equals: parseInt(search) || 0 } }
+        ]
+      } : {};
+
       const schemes = await prisma.scheme.findMany({
-        take: 100, // Limit to 100 for API response
+        where,
+        skip,
+        take: parseInt(limit),
         orderBy: { schemeCode: 'asc' },
         select: {
           schemeCode: true,
@@ -112,10 +125,17 @@ export default async function (fastify) {
         }
       });
 
+      const totalCount = await prisma.scheme.count({ where });
+
       return reply.status(200).send({
         success: true,
         schemes,
-        count: schemes.length
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: totalCount,
+          pages: Math.ceil(totalCount / parseInt(limit))
+        }
       });
     } catch (error) {
       logger.error('Error listing schemes', { error: error.message });
@@ -126,4 +146,5 @@ export default async function (fastify) {
       });
     }
   });
+
 }
